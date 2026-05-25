@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+neuranote_db/
+/tmp/
+*.apkg
+*.mp3
+.camoufox*
+nohup.out

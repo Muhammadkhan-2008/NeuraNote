@@ -1,0 +1,16 @@
+langchain
+langchain-community
+langchain-openai
+chromadb
+sentence-transformers
+youtube-transcript-api
+trafilatura
+PyMuPDF
+python-docx
+streamlit
+pydantic
+genanki
+pydub
+openai
+groq
+gtts
