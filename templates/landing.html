@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeuraNote — AI-Powered Learning</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <style>
+    body { background: radial-gradient(ellipse at top, #1a0a2e 0%, #0a0a1a 60%); min-height: 100vh; color: #f1f5f9; }
+    .landing { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 24px 0; }
+    .nav-logo { font-size: 1.5rem; font-weight: 800; background: linear-gradient(135deg, #a855f7, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-btns { display: flex; gap: 12px; }
+    .hero { text-align: center; padding: 80px 0 60px; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.3); border-radius: 100px; padding: 6px 16px; font-size: 0.82rem; color: #a855f7; margin-bottom: 32px; }
+    .hero h1 { font-size: clamp(2.5rem, 7vw, 5rem); font-weight: 900; line-height: 1.1; margin: 0 0 24px; background: linear-gradient(135deg, #ffffff 0%, #a855f7 50%, #06b6d4 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: gradientShift 4s ease infinite; background-size: 200%; }
+    @keyframes gradientShift { 0%,100% { background-position: 0% 50% } 50% { background-position: 100% 50% } }
+    .hero p { font-size: 1.2rem; color: #94a3b8; max-width: 600px; margin: 0 auto 40px; line-height: 1.7; }
+    .hero-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+    .features { padding: 80px 0; }
+    .features h2 { text-align: center; font-size: 2rem; font-weight: 700; margin-bottom: 48px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .feature-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 28px; transition: all 0.3s ease; cursor: default; }
+    .feature-card:hover { background: rgba(124,58,237,0.1); border-color: rgba(124,58,237,0.3); transform: translateY(-4px); box-shadow: 0 20px 40px rgba(124,58,237,0.15); }
+    .feature-icon { font-size: 2.5rem; margin-bottom: 16px; display: block; }
+    .feature-card h3 { font-size: 1.1rem; font-weight: 600; margin: 0 0 8px; }
+    .feature-card p { font-size: 0.875rem; color: #94a3b8; margin: 0; line-height: 1.6; }
+    .footer { text-align: center; padding: 40px 0; color: #475569; font-size: 0.875rem; border-top: 1px solid rgba(255,255,255,0.06); }
+    .floating-orbs { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.15; animation: float 8s ease-in-out infinite; }
+    .orb1 { width: 400px; height: 400px; background: #7c3aed; top: -100px; left: -100px; animation-delay: 0s; }
+    .orb2 { width: 300px; height: 300px; background: #06b6d4; top: 30%; right: -50px; animation-delay: 3s; }
+    .orb3 { width: 250px; height: 250px; background: #ec4899; bottom: 10%; left: 40%; animation-delay: 6s; }
+    @keyframes float { 0%,100% { transform: translate(0,0) scale(1) } 33% { transform: translate(30px,-30px) scale(1.05) } 66% { transform: translate(-20px,20px) scale(0.95) } }
+    .landing-content { position: relative; z-index: 1; }
+  </style>
+</head>
+<body>
+  <div class="floating-orbs">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+  <div class="landing landing-content">
+    <nav>
+      <div class="nav-logo">🧠 NeuraNote</div>
+      <div class="nav-btns">
+        <a href="{% url 'login' %}" class="btn btn-ghost">Sign In</a>
+        <a href="{% url 'register' %}" class="btn btn-primary">Get Started Free</a>
+      </div>
+    </nav>
+    <div class="hero">
+      <div class="hero-badge">✨ AI-Powered Learning Companion</div>
+      <h1>Learn Anything.<br>Master Everything.</h1>
+      <p>Import YouTube videos, websites, documents, audio, research papers — then chat, quiz, create flashcards, mind maps, podcasts & reports. All in one place.</p>
+      <div class="hero-btns">
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Start Learning Free →</a>
+        <a href="{% url 'login' %}" class="btn btn-outline btn-lg">Sign In</a>
+      </div>
+    </div>
+    <div class="features">
+      <h2>Everything you need to learn smarter</h2>
+      <div class="feature-grid">
+        <div class="feature-card"><span class="feature-icon">💬</span><h3>AI Chat with Citations</h3><p>Ask questions about your sources. Get answers with exact citations from your uploaded content.</p></div>
+        <div class="feature-card"><span class="feature-icon">🃏</span><h3>Smart Flashcards</h3><p>AI-generated flashcards with SM-2 spaced repetition. Export to Anki. Beautiful flip animations.</p></div>
+        <div class="feature-card"><span class="feature-icon">❓</span><h3>Adaptive Quizzes</h3><p>MCQ quizzes with explanations, difficulty levels, scoring & progress tracking.</p></div>
+        <div class="feature-card"><span class="feature-icon">🗺️</span><h3>Interactive Mind Maps</h3><p>AI builds beautiful D3.js mind maps from your content. Draggable, zoomable, collapsible.</p></div>
+        <div class="feature-card"><span class="feature-icon">🎙️</span><h3>AI Podcast Generator</h3><p>Transform your notes into a 2-host podcast script. Generate audio with TTS.</p></div>
+        <div class="feature-card"><span class="feature-icon">📊</span><h3>Research Reports</h3><p>Generate structured reports: Executive Summary, Key Findings, Analysis, Conclusions.</p></div>
+        <div class="feature-card"><span class="feature-icon">🌍</span><h3>8 Languages</h3><p>Generate content in English, Urdu, Hindi, Arabic, French, German, Spanish, Chinese.</p></div>
+        <div class="feature-card"><span class="feature-icon">🔒</span><h3>Your Data, Your Notebooks</h3><p>Each notebook is isolated. Your sources, chats, and outputs stay private to you.</p></div>
+      </div>
+    </div>
+    <div class="footer">
+      <p>🧠 NeuraNote — Open-source AI Learning Companion &nbsp;·&nbsp; Built with ❤️</p>
+    </div>
+  </div>
+</body>
+</html>

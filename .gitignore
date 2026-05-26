@@ -21,6 +21,7 @@ env/
 # NeuraNote data (local DB — don't commit personal data)
 neuranote_db/
 neuranote_history.db
+neuranote_django.db
 *.apkg
 
 # Temp files

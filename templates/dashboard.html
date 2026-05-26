@@ -1,0 +1,167 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — NeuraNote</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <style>
+    body { background: radial-gradient(ellipse at top, #1a0a2e 0%, #0f0a1a 40%, #0a0a14 100%); min-height:100vh; color:#f1f5f9; }
+    .dash-nav { display:flex; justify-content:space-between; align-items:center; padding:20px 32px; background:rgba(0,0,0,0.3); backdrop-filter:blur(20px); border-bottom:1px solid rgba(255,255,255,0.06); position:sticky; top:0; z-index:100; }
+    .nav-logo { font-size:1.3rem; font-weight:800; background:linear-gradient(135deg,#a855f7,#06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; text-decoration:none; }
+    .nav-user { display:flex; align-items:center; gap:12px; }
+    .user-badge { background:rgba(124,58,237,0.2); border:1px solid rgba(124,58,237,0.3); border-radius:100px; padding:6px 14px; font-size:0.82rem; color:#a855f7; }
+    .dash-main { max-width:1200px; margin:0 auto; padding:40px 32px; }
+    .dash-header { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:32px; }
+    .dash-title { font-size:2rem; font-weight:800; margin:0 0 4px; }
+    .dash-sub { color:#64748b; font-size:0.9rem; margin:0; }
+    .stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:40px; }
+    .stat-card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:20px 24px; }
+    .stat-num { font-size:2rem; font-weight:800; background:linear-gradient(135deg,#a855f7,#06b6d4); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .stat-label { font-size:0.8rem; color:#64748b; margin-top:2px; }
+    .nb-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:20px; }
+    .nb-card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:20px; padding:24px; cursor:pointer; transition:all 0.3s ease; text-decoration:none; display:block; position:relative; overflow:hidden; }
+    .nb-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:var(--card-accent,linear-gradient(90deg,#7c3aed,#a855f7)); }
+    .nb-card:hover { background:rgba(124,58,237,0.08); border-color:rgba(124,58,237,0.3); transform:translateY(-4px); box-shadow:0 20px 40px rgba(124,58,237,0.15); }
+    .nb-card-emoji { font-size:2.5rem; margin-bottom:12px; display:block; }
+    .nb-card-name { font-size:1.05rem; font-weight:600; color:#f1f5f9; margin:0 0 6px; }
+    .nb-card-meta { font-size:0.78rem; color:#475569; margin:0; }
+    .nb-card-footer { display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.06); }
+    .nb-card-sources { font-size:0.75rem; color:#64748b; }
+    .nb-card-del { background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.2); border-radius:8px; padding:4px 10px; font-size:0.75rem; color:#f87171; cursor:pointer; opacity:0; transition:opacity 0.2s; }
+    .nb-card:hover .nb-card-del { opacity:1; }
+    .new-nb-card { border:2px dashed rgba(124,58,237,0.3); border-radius:20px; padding:24px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; min-height:160px; transition:all 0.3s; background:transparent; }
+    .new-nb-card:hover { border-color:rgba(124,58,237,0.6); background:rgba(124,58,237,0.05); }
+    .new-nb-plus { width:48px; height:48px; background:rgba(124,58,237,0.2); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.5rem; color:#a855f7; }
+    .new-nb-text { color:#64748b; font-size:0.9rem; font-weight:500; }
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(8px); z-index:1000; display:none; align-items:center; justify-content:center; }
+    .modal-overlay.open { display:flex; animation:fadeIn 0.2s ease; }
+    .modal-card { background:#16103a; border:1px solid rgba(124,58,237,0.3); border-radius:24px; padding:36px; width:100%; max-width:440px; }
+    .modal-title { font-size:1.3rem; font-weight:700; margin:0 0 24px; }
+    .emoji-picker { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+    .emoji-opt { font-size:1.5rem; cursor:pointer; padding:8px; border-radius:10px; border:2px solid transparent; transition:all 0.2s; }
+    .emoji-opt:hover, .emoji-opt.selected { border-color:#7c3aed; background:rgba(124,58,237,0.2); }
+    @keyframes fadeIn { from { opacity:0; transform:scale(0.95) } to { opacity:1; transform:scale(1) } }
+    .nb-accent-0::before { background:linear-gradient(90deg,#7c3aed,#a855f7) }
+    .nb-accent-1::before { background:linear-gradient(90deg,#0891b2,#06b6d4) }
+    .nb-accent-2::before { background:linear-gradient(90deg,#059669,#10b981) }
+    .nb-accent-3::before { background:linear-gradient(90deg,#d97706,#f59e0b) }
+    .nb-accent-4::before { background:linear-gradient(90deg,#dc2626,#ef4444) }
+    .nb-accent-5::before { background:linear-gradient(90deg,#7c3aed,#ec4899) }
+  </style>
+</head>
+<body>
+  <nav class="dash-nav">
+    <a href="{% url 'dashboard' %}" class="nav-logo">🧠 NeuraNote</a>
+    <div class="nav-user">
+      <span class="user-badge">👤 {{ request.user.username }}</span>
+      <a href="{% url 'logout' %}" class="btn btn-ghost btn-sm">Sign Out</a>
+    </div>
+  </nav>
+
+  <main class="dash-main">
+    <div class="dash-header">
+      <div>
+        <h1 class="dash-title">Your Notebooks</h1>
+        <p class="dash-sub">Each notebook is a separate learning space with its own sources & chat.</p>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num">{{ notebooks.count }}</div>
+        <div class="stat-label">Notebooks</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">{{ total_sources }}</div>
+        <div class="stat-label">Total Sources</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">{{ avg_score }}%</div>
+        <div class="stat-label">Avg Quiz Score</div>
+      </div>
+    </div>
+
+    <div class="nb-grid" id="nb-grid">
+      <!-- New Notebook button -->
+      <div class="new-nb-card" onclick="openCreateModal()">
+        <div class="new-nb-plus">＋</div>
+        <div class="new-nb-text">New Notebook</div>
+      </div>
+
+      {% for nb in notebooks %}
+      <a href="{% url 'notebook' nb.pk %}" class="nb-card nb-accent-{{ forloop.counter0|divisibleby:1|yesno:'0,1,2,3,4,5' }}"
+         style="--i:{{ forloop.counter0 }}"
+         id="nb-{{ nb.pk }}">
+        <span class="nb-card-emoji">{{ nb.emoji }}</span>
+        <div class="nb-card-name">{{ nb.name }}</div>
+        <div class="nb-card-meta">Updated {{ nb.updated_at|timesince }} ago</div>
+        <div class="nb-card-footer">
+          <span class="nb-card-sources">{{ nb.sources.count }} source{{ nb.sources.count|pluralize }}</span>
+          <form method="post" action="{% url 'delete_notebook' nb.pk %}" onsubmit="return confirm('Delete \'{{ nb.name }}\'?')">
+            {% csrf_token %}
+            <button type="submit" class="nb-card-del" onclick="event.stopPropagation()">🗑 Delete</button>
+          </form>
+        </div>
+      </a>
+      {% empty %}
+      <div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:#475569;">
+        <div style="font-size:3rem;margin-bottom:12px">📓</div>
+        <div style="font-size:1rem">No notebooks yet. Create your first one!</div>
+      </div>
+      {% endfor %}
+    </div>
+  </main>
+
+  <!-- Create Notebook Modal -->
+  <div class="modal-overlay" id="create-modal">
+    <div class="modal-card">
+      <h2 class="modal-title">✨ New Notebook</h2>
+      <form method="post" action="{% url 'create_notebook' %}">
+        {% csrf_token %}
+        <div style="margin-bottom:20px">
+          <label class="form-label" style="display:block;font-size:0.82rem;font-weight:500;color:#94a3b8;margin-bottom:8px">Pick an emoji</label>
+          <div class="emoji-picker" id="emoji-picker">
+            {% for e in "📓 📚 🧪 🔬 🎓 💡 🚀 🌍 🎨 🎯 🧠 📊 🔭 ⚗️ 🏛️ 🎭 🌿 💻"|split:" " %}
+            <div class="emoji-opt {% if forloop.first %}selected{% endif %}" onclick="selectEmoji('{{ e }}', this)">{{ e }}</div>
+            {% endfor %}
+          </div>
+          <input type="hidden" name="emoji" id="selected-emoji" value="📓">
+        </div>
+        <div style="margin-bottom:24px">
+          <label class="form-label" style="display:block;font-size:0.82rem;font-weight:500;color:#94a3b8;margin-bottom:8px">Notebook name</label>
+          <input type="text" name="name" class="form-input" placeholder="e.g. Machine Learning Study" required autofocus
+                 style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:12px 16px;color:#f1f5f9;font-size:0.95rem;font-family:inherit;box-sizing:border-box;outline:none;">
+        </div>
+        <div style="display:flex;gap:12px">
+          <button type="button" class="btn btn-ghost" onclick="closeCreateModal()" style="flex:1">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="flex:2">Create Notebook →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="{% static 'js/dashboard.js' %}"></script>
+  <script>
+    function openCreateModal() {
+      document.getElementById('create-modal').classList.add('open');
+    }
+    function closeCreateModal() {
+      document.getElementById('create-modal').classList.remove('open');
+    }
+    function selectEmoji(emoji, el) {
+      document.querySelectorAll('.emoji-opt').forEach(e => e.classList.remove('selected'));
+      el.classList.add('selected');
+      document.getElementById('selected-emoji').value = emoji;
+    }
+    document.getElementById('create-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeCreateModal();
+    });
+    // Assign accent colors properly
+    const cards = document.querySelectorAll('.nb-card');
+    const accents = ['linear-gradient(90deg,#7c3aed,#a855f7)','linear-gradient(90deg,#0891b2,#06b6d4)','linear-gradient(90deg,#059669,#10b981)','linear-gradient(90deg,#d97706,#f59e0b)','linear-gradient(90deg,#7c3aed,#ec4899)','linear-gradient(90deg,#dc2626,#ef4444)'];
+    cards.forEach((c, i) => { c.style.setProperty('--card-accent', accents[i % accents.length]); });
+  </script>
+</body>
+</html>
