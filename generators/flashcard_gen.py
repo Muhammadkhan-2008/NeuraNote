@@ -1,18 +1,27 @@
-import json, sys, os
+import json, sys, os, time
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from rag.vectorstore import query
 from rag.llm import get_llm_response
 
-def generate_flashcards(topic: str = "", n: int = 10) -> list:
-    """Generate flashcards from stored sources."""
+LANG_NAMES = {
+    "en": "English", "ur": "Urdu", "hi": "Hindi",
+    "ar": "Arabic",  "fr": "French", "de": "German",
+    "es": "Spanish", "zh": "Chinese",
+}
+
+
+def generate_flashcards(topic: str = "", n: int = 10, lang: str = "en") -> list:
+    """Generate flashcards from stored sources in the chosen language."""
     search_q = topic if topic else "key concepts definitions important facts"
     chunks = query(search_q, n_results=8)
     if not chunks:
         return []
-    
-    context = "\n\n".join(c["text"] for c in chunks[:6])
-    
+
+    context   = "\n\n".join(c["text"] for c in chunks[:6])
+    lang_name = LANG_NAMES.get(lang, "English")
+
     prompt = f"""Generate {n} high-quality flashcards from this content.
+IMPORTANT: Write ALL questions and answers in {lang_name}.
 Each flashcard should test an important concept, definition, or fact.
 Make questions clear and specific. Answers should be concise but complete.
 
@@ -30,21 +39,20 @@ Return ONLY valid JSON in this exact format:
     }}
   ]
 }}"""
-    
+
     raw = get_llm_response(prompt, json_mode=True)
     try:
-        data = json.loads(raw)
+        data  = json.loads(raw)
         cards = data.get("flashcards", [])
-        # Add spaced repetition fields
-        import time
         for c in cards:
-            c["interval"] = 1
-            c["ease"] = 2.5
+            c["interval"]    = 1
+            c["ease"]        = 2.5
             c["next_review"] = time.time()
-            c["reviews"] = 0
+            c["reviews"]     = 0
         return cards
     except Exception:
         return []
+
 
 def export_anki(flashcards: list, deck_name: str = "NeuraNote Deck") -> str:
     """Export flashcards to Anki .apkg file."""
@@ -67,16 +75,16 @@ def export_anki(flashcards: list, deck_name: str = "NeuraNote Deck") -> str:
                 fields=[fc["question"], fc["answer"], fc.get("difficulty", "medium")]
             )
             deck.add_note(note)
-        
-        out_path = f"/tmp/neuranote_anki.apkg"
+
+        out_path = "/tmp/neuranote_anki.apkg"
         genanki.Package(deck).write_to_file(out_path)
         return out_path
     except Exception as e:
         return f"Error: {e}"
 
+
 def sm2_update(card: dict, quality: int) -> dict:
     """Update card using SM-2 spaced repetition algorithm. quality: 0-5"""
-    import time
     if quality >= 3:
         if card["reviews"] == 0:
             card["interval"] = 1
@@ -87,6 +95,6 @@ def sm2_update(card: dict, quality: int) -> dict:
         card["ease"] = max(1.3, card["ease"] + 0.1 - (5 - quality) * 0.08)
     else:
         card["interval"] = 1
-    card["reviews"] += 1
-    card["next_review"] = time.time() + card["interval"] * 86400
+    card["reviews"]     += 1
+    card["next_review"]  = time.time() + card["interval"] * 86400
     return card

@@ -1,16 +1,34 @@
+# ─── Core ─────────────────────────────────────────────────────────────────────
+streamlit
+python-dotenv
+
+# ─── LLM / AI ─────────────────────────────────────────────────────────────────
+groq
+openai                  # optional, only if you use LLM_PROVIDER=openai
+
+# ─── RAG ──────────────────────────────────────────────────────────────────────
 langchain
 langchain-community
 langchain-openai
 chromadb
 sentence-transformers
-youtube-transcript-api
-trafilatura
-PyMuPDF
-python-docx
-streamlit
+
+# ─── Ingestion ────────────────────────────────────────────────────────────────
+youtube-transcript-api  # YouTube
+trafilatura             # Web scraping
+PyMuPDF                 # PDF
+python-docx             # DOCX
+feedparser              # RSS feeds
+wikipedia-api           # Wikipedia
+arxiv                   # arXiv papers
+# pytesseract           # Image OCR — install separately (needs Tesseract binary)
+# Pillow                # Image OCR — install separately
+
+# ─── Generators ───────────────────────────────────────────────────────────────
+genanki                 # Anki export
+gtts                    # Text-to-speech (podcast audio)
+pydub                   # Audio stitching (podcast)
+fpdf2                   # PDF export (summary, quiz)
+
+# ─── Utils ────────────────────────────────────────────────────────────────────
 pydantic
-genanki
-pydub
-openai
-groq
-gtts
