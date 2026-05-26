@@ -75,8 +75,8 @@ def export_anki(flashcards: list, deck_name: str = "NeuraNote Deck") -> str:
                 fields=[fc["question"], fc["answer"], fc.get("difficulty", "medium")]
             )
             deck.add_note(note)
-
-        out_path = "/tmp/neuranote_anki.apkg"
+        import tempfile
+        out_path = os.path.join(tempfile.gettempdir(), "neuranote_anki.apkg")
         genanki.Package(deck).write_to_file(out_path)
         return out_path
     except Exception as e:

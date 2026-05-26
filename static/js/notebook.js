@@ -373,7 +373,7 @@ async function generateMindmapAI() {
 
 async function generatePodcast() {
   const topic = document.getElementById('pod-topic').value.trim();
-  showStudioLoading('Writing podcast script…');
+  showStudioLoading('Writing script & generating voice podcast…');
   const res = await api('generate/podcast/', 'POST', { topic });
   hideStudioLoading();
   if (res.error) { toast(`❌ ${res.error}`, 'error'); return; }
@@ -387,8 +387,19 @@ async function generatePodcast() {
     div.innerHTML = `<div class="pod-speaker">${line.speaker}</div>${line.text}`;
     container.appendChild(div);
   });
+
+  // Load and display dynamic audio player
+  const playerContainer = document.getElementById('podcast-player-container');
+  const audioPlayer = document.getElementById('podcast-audio');
+  if (res.data.audio_url) {
+    audioPlayer.src = res.data.audio_url;
+    playerContainer.style.display = 'block';
+  } else {
+    playerContainer.style.display = 'none';
+  }
+
   document.getElementById('podcast-output').style.display = 'flex';
-  toast('✅ Podcast script ready!', 'success');
+  toast('✅ Podcast generated successfully!', 'success');
 }
 
 // ─── STUDIO — SUMMARY ────────────────────────────────────────────────────────

@@ -42,15 +42,19 @@ def register_view(request):
             messages.error(request, 'Username and password are required.')
         elif password != confirm:
             messages.error(request, 'Passwords do not match.')
-        elif User.objects.filter(username=username).exists():
+        elif User.objects.filter(username__iexact=username).exists():
             messages.error(request, 'Username already taken.')
         elif len(password) < 6:
             messages.error(request, 'Password must be at least 6 characters.')
         else:
-            user = User.objects.create_user(username=username, email=email, password=password)
-            UserProfile.objects.create(user=user)
-            login(request, user)
-            return redirect('dashboard')
+            from django.db import IntegrityError
+            try:
+                user = User.objects.create_user(username=username, email=email, password=password)
+                UserProfile.objects.create(user=user)
+                login(request, user)
+                return redirect('dashboard')
+            except IntegrityError:
+                messages.error(request, 'Username already taken or database conflict occurred.')
     return render(request, 'auth/register.html')
 
 

@@ -55,15 +55,15 @@
 
     <!-- Add Source Form -->
     <div class="add-source-form" id="add-source-form" style="display:none">
-      <div class="src-type-tabs" id="src-type-tabs">
-        <button class="src-tab active" data-type="youtube">🎬</button>
-        <button class="src-tab" data-type="website">🌐</button>
-        <button class="src-tab" data-type="wikipedia">📖</button>
-        <button class="src-tab" data-type="arxiv">📚</button>
-        <button class="src-tab" data-type="rss">📡</button>
-        <button class="src-tab" data-type="file">📄</button>
-        <button class="src-tab" data-type="audio">🎧</button>
-        <button class="src-tab" data-type="image">🖼️</button>
+      <div class="src-type-tabs" id="src-type-tabs" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:12px;">
+        <button class="src-tab active" data-type="youtube" style="display:flex; flex-direction:column; align-items:center; padding:6px; font-size:0.75rem; gap:4px;" title="YouTube"><span>🎬</span>YouTube</button>
+        <button class="src-tab" data-type="website" style="display:flex; flex-direction:column; align-items:center; padding:6px; font-size:0.75rem; gap:4px;" title="Website"><span>🌐</span>Web</button>
+        <button class="src-tab" data-type="wikipedia" style="display:flex; flex-direction:column; align-items:center; padding:6px; font-size:0.75rem; gap:4px;" title="Wikipedia"><span>📖</span>Wiki</button>
+        <button class="src-tab" data-type="arxiv" style="display:flex; flex-direction:column; align-items:center; padding:6px; font-size:0.75rem; gap:4px;" title="arXiv"><span>📚</span>arXiv</button>
+        <button class="src-tab" data-type="rss" style="display:flex; flex-direction:column; align-items:center; padding:6px; font-size:0.75rem; gap:4px;" title="RSS Feed"><span>📡</span>RSS</button>
+        <button class="src-tab" data-type="file" style="display:flex; flex-direction:column; align-items:center; padding:6px; font-size:0.75rem; gap:4px;" title="Local Document"><span>📄</span>File</button>
+        <button class="src-tab" data-type="audio" style="display:flex; flex-direction:column; align-items:center; padding:6px; font-size:0.75rem; gap:4px;" title="Audio File"><span>🎧</span>Audio</button>
+        <button class="src-tab" data-type="image" style="display:flex; flex-direction:column; align-items:center; padding:6px; font-size:0.75rem; gap:4px;" title="Image File"><span>🖼️</span>Image</button>
       </div>
 
       <!-- URL inputs -->
@@ -118,11 +118,11 @@
     <!-- Sources List -->
     <div class="sources-list" id="sources-list">
       {% for src in sources %}
-      <div class="src-item" id="src-item-{{ src.id }}" data-id="{{ src.id }}">
-        <span class="src-icon">{{ src.get_source_type_display|truncatechars:2 }}</span>
+      <div class="src-item" id="src-item-{{ src.id }}" data-id="{{ src.id }}" title="{{ src.title }} ({{ src.get_source_type_display }})">
+        <span class="src-icon" style="font-size:1.1rem; flex-shrink:0;" title="{{ src.get_source_type_display }}">{{ src.get_source_type_display|truncatechars:2 }}</span>
         <div class="src-info">
-          <div class="src-title">{{ src.title|truncatechars:38 }}</div>
-          <div class="src-meta">{{ src.chunk_count }} chunks</div>
+          <div class="src-title" style="font-weight:600; color:#f1f5f9;">{{ src.title|truncatechars:30 }}</div>
+          <div class="src-meta" style="font-size:0.7rem; color:#94a3b8; margin-top:2px;">{{ src.get_source_type_display }} • {{ src.chunk_count }} chunks</div>
         </div>
         <button class="src-del-btn" onclick="deleteSource({{ src.id }})" title="Remove source">✕</button>
       </div>
@@ -179,13 +179,13 @@
     </div>
 
     <!-- Studio Tabs -->
-    <div class="studio-tabs" id="studio-tabs">
-      <button class="studio-tab active" data-tab="flashcard">🃏</button>
-      <button class="studio-tab" data-tab="quiz">❓</button>
-      <button class="studio-tab" data-tab="mindmap">🗺️</button>
-      <button class="studio-tab" data-tab="podcast">🎙️</button>
-      <button class="studio-tab" data-tab="summary">📝</button>
-      <button class="studio-tab" data-tab="report">📊</button>
+    <div class="studio-tabs" id="studio-tabs" style="display:flex; gap:6px; padding:10px 12px; border-bottom:1px solid var(--border); overflow-x:auto; scrollbar-width:none;">
+      <button class="studio-tab active" data-tab="flashcard" style="display:flex; align-items:center; gap:6px; font-size:0.8rem; padding:6px 10px;"><span>🃏</span>Flashcards</button>
+      <button class="studio-tab" data-tab="quiz" style="display:flex; align-items:center; gap:6px; font-size:0.8rem; padding:6px 10px;"><span>❓</span>Quiz</button>
+      <button class="studio-tab" data-tab="mindmap" style="display:flex; align-items:center; gap:6px; font-size:0.8rem; padding:6px 10px;"><span>🗺️</span>Mind Map</button>
+      <button class="studio-tab" data-tab="podcast" style="display:flex; align-items:center; gap:6px; font-size:0.8rem; padding:6px 10px;"><span>🎙️</span>Podcast</button>
+      <button class="studio-tab" data-tab="summary" style="display:flex; align-items:center; gap:6px; font-size:0.8rem; padding:6px 10px;"><span>📝</span>Summary</button>
+      <button class="studio-tab" data-tab="report" style="display:flex; align-items:center; gap:6px; font-size:0.8rem; padding:6px 10px;"><span>📊</span>Report</button>
     </div>
 
     <!-- ── Flashcard Tab ───────────────────────────────────────────────── -->
@@ -253,15 +253,22 @@
     </div>
 
     <!-- ── Podcast Tab ───────────────────────────────────────────────── -->
-    <div class="studio-pane" id="pane-podcast">
-      <div class="studio-form">
-        <input type="text" class="studio-input" id="pod-topic" placeholder="Topic (optional)">
-        <button class="btn btn-primary w-full" onclick="generatePodcast()">Generate Podcast Script 🎙️</button>
-      </div>
-      <div class="studio-output" id="podcast-output" style="display:none">
-        <div id="podcast-script"></div>
-      </div>
+  <div class="studio-pane" id="pane-podcast">
+    <div class="studio-form">
+      <input type="text" class="studio-input" id="pod-topic" placeholder="Topic (optional)">
+      <button class="btn btn-primary w-full" onclick="generatePodcast()">Generate Podcast Script 🎙️</button>
     </div>
+    <div class="studio-output" id="podcast-output" style="display:none; flex-direction:column; gap:16px;">
+      <!-- Audio Player Container -->
+      <div id="podcast-player-container" style="display:none; background:rgba(124,58,237,0.1); border:1px solid rgba(124,58,237,0.25); padding:16px; border-radius:14px;">
+        <div style="font-size:0.75rem; color:#a855f7; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+          <span>🔊</span> Listen to Podcast
+        </div>
+        <audio id="podcast-audio" controls style="width:100%; border-radius:10px; background:rgba(0,0,0,0.2); outline:none;"></audio>
+      </div>
+      <div id="podcast-script" style="max-height: 400px; overflow-y: auto; padding-right: 4px;"></div>
+    </div>
+  </div>
 
     <!-- ── Summary Tab ───────────────────────────────────────────────── -->
     <div class="studio-pane" id="pane-summary">
